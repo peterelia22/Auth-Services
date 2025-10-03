@@ -11,7 +11,7 @@ import 'firebase_options.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
-    await SupbaseAuthService.initSupabase();
+    await SupabaseAuthService.initSupabase();
     log('Supabase initialized');
   } on Exception catch (e) {
     log('Error initializing Supabase: $e');

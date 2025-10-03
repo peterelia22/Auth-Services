@@ -1,9 +1,12 @@
 import 'dart:developer';
+
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../errors/exceptions.dart';
+import 'auth_service.dart';
 
-class FirebaseAuthService {
+class FirebaseAuthService implements AuthService {
+  @override
   Future<User> signInWithEmailAndPassword({
     required String email,
     required String password,
@@ -35,7 +38,7 @@ class FirebaseAuthService {
       }
     } catch (e) {
       log(
-        'Exeption in FirebaseAuthService.signInWithEmailAndPassword: ${e.toString()}',
+        'Exception in FirebaseAuthService.signInWithEmailAndPassword: ${e.toString()}',
       );
       throw CustomException(
         message:
@@ -44,17 +47,25 @@ class FirebaseAuthService {
     }
   }
 
+  @override
   Future<User> createUserWithEmailAndPassword({
     required String email,
     required String password,
+    String? name,
   }) async {
     try {
       final credential = await FirebaseAuth.instance
           .createUserWithEmailAndPassword(email: email, password: password);
+
+      if (name != null) {
+        await credential.user!.updateDisplayName(name);
+        await credential.user!.reload();
+      }
+
       return credential.user!;
     } on FirebaseAuthException catch (e) {
       log(
-        'Exeption in FirebaseAuthService.createUserWithEmailAndPassword: ${e.toString()}and code: ${e.code}',
+        'Exception in FirebaseAuthService.createUserWithEmailAndPassword: ${e.toString()} and code: ${e.code}',
       );
       if (e.code == 'weak-password') {
         throw CustomException(message: 'الرقم السري ضعيف جداً.');
@@ -73,9 +84,8 @@ class FirebaseAuthService {
       }
     } catch (e) {
       log(
-        'Exeption in FirebaseAuthService.createUserWithEmailAndPassword: ${e.toString()}',
+        'Exception in FirebaseAuthService.createUserWithEmailAndPassword: ${e.toString()}',
       );
-
       throw CustomException(
         message:
             'حدث خطأ غير معروف أثناء إنشاء الحساب. الرجاء المحاولة مرة أخرى.',

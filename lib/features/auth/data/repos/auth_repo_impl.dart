@@ -1,18 +1,22 @@
 import 'dart:developer';
 
 import 'package:dartz/dartz.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
+import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 import '../../../../core/errors/exceptions.dart';
 import '../../../../core/errors/failures.dart';
-import '../../../../core/srevices/firebase_auth_service.dart';
-import '../models/user_model.dart';
+import '../../../../core/srevices/auth_service.dart';
 import '../../domain/entitites/user_entity.dart';
 import '../../domain/repos/auth_repo.dart';
+import '../models/user_model.dart';
 
 class AuthRepoImplementation extends AuthRepo {
-  final FirebaseAuthService firebaseAuthService;
+  final AuthService authService;
 
-  AuthRepoImplementation({required this.firebaseAuthService});
+  AuthRepoImplementation({required this.authService});
+
   @override
   Future<Either<Failure, UserEntity>> createUserWithEmailAndPassword(
     String email,
@@ -20,13 +24,31 @@ class AuthRepoImplementation extends AuthRepo {
     String name,
   ) async {
     try {
-      final user = await firebaseAuthService.createUserWithEmailAndPassword(
+      final user = await authService.createUserWithEmailAndPassword(
         email: email,
         password: password,
+        name: name,
       );
-      await user.updateDisplayName(name);
-      await user.reload();
-      final userEntity = UserEntity(name: name, email: email, uId: user.uid);
+
+      UserEntity userEntity;
+
+      // Check if user is Firebase or Supabase
+      if (user is firebase_auth.User) {
+        userEntity = UserEntity(
+          name: user.displayName ?? name,
+          email: email,
+          uId: user.uid,
+        );
+      } else if (user is supabase.User) {
+        userEntity = UserEntity(
+          name: user.userMetadata?['display_name'] ?? name,
+          email: email,
+          uId: user.id,
+        );
+      } else {
+        throw CustomException(message: 'نوع المستخدم غير معروف');
+      }
+
       return right(userEntity);
     } on CustomException catch (e) {
       return left(ServerFailure(e.message));
@@ -46,11 +68,22 @@ class AuthRepoImplementation extends AuthRepo {
     String password,
   ) async {
     try {
-      final user = await firebaseAuthService.signInWithEmailAndPassword(
+      final user = await authService.signInWithEmailAndPassword(
         email: email,
         password: password,
       );
-      final userEntity = UserModel.fromFirebaseUser(user);
+
+      UserEntity userEntity;
+
+      // Check if user is Firebase or Supabase
+      if (user is firebase_auth.User) {
+        userEntity = UserModel.fromFirebaseUser(user);
+      } else if (user is supabase.User) {
+        userEntity = UserModel.fromSupabaseUser(user);
+      } else {
+        throw CustomException(message: 'نوع المستخدم غير معروف');
+      }
+
       return right(userEntity);
     } on CustomException catch (e) {
       return left(ServerFailure(e.message));
