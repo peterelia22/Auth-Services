@@ -3,11 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:firebase_test/core/srevices/firebase_auth_service.dart';
 import 'package:firebase_test/features/auth/data/repos/auth_repo_impl.dart';
 import 'package:firebase_test/features/auth/presentation/manager/cubits/sign_in_cubit/sign_in_cubit.dart';
-import 'package:firebase_test/features/auth/presentation/views/home_view.dart';
+import 'package:firebase_test/features/home/presentation/views/home_view.dart';
 
 import '../../../../core/srevices/get_it_service.dart';
 import '../../../../core/widgets/custom_button.dart';
-import '../../domain/repos/auth_repo.dart'; // استورد زرارك هنا
+import '../../domain/repos/auth_repo.dart';
 
 class SignInView extends StatefulWidget {
   const SignInView({super.key});
@@ -38,9 +38,7 @@ class _SignInViewState extends State<SignInView> {
             );
             Navigator.pushReplacement(
               context,
-              MaterialPageRoute(
-                builder: (_) => HomeView(user: state.userEntity),
-              ),
+              MaterialPageRoute(builder: (_) => HomeView()),
             );
           }
         },

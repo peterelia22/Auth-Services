@@ -30,26 +30,26 @@ class UserModel extends UserEntity {
     );
   }
 
-  /// Create UserModel from JSON
-  factory UserModel.fromJson(Map<String, dynamic> json) {
-    return UserModel(
-      name: json['name'] ?? 'No Name',
-      email: json['email'] ?? 'No Email',
-      uId: json['uId'] ?? 'No Uid',
-    );
-  }
+  // /// Create UserModel from JSON
+  // factory UserModel.fromJson(Map<String, dynamic> json) {
+  //   return UserModel(
+  //     name: json['name'] ?? 'No Name',
+  //     email: json['email'] ?? 'No Email',
+  //     uId: json['uId'] ?? 'No Uid',
+  //   );
+  // }
 
-  /// Create UserModel from UserEntity
-  factory UserModel.fromEntity(UserEntity userEntity) {
-    return UserModel(
-      name: userEntity.name,
-      email: userEntity.email,
-      uId: userEntity.uId,
-    );
-  }
+  // /// Create UserModel from UserEntity
+  // factory UserModel.fromEntity(UserEntity userEntity) {
+  //   return UserModel(
+  //     name: userEntity.name,
+  //     email: userEntity.email,
+  //     uId: userEntity.uId,
+  //   );
+  // }
 
   /// Convert UserModel to Map
-  Map<String, dynamic> toMap() {
-    return {'name': name, 'email': email, 'uId': uId};
-  }
+  // Map<String, dynamic> toMap() {
+  //   return {'name': name, 'email': email, 'uId': uId};
+  // }
 }

@@ -32,19 +32,20 @@ class AuthRepoImplementation extends AuthRepo {
 
       UserEntity userEntity;
 
-      // Check if user is Firebase or Supabase
       if (user is firebase_auth.User) {
         userEntity = UserEntity(
           name: user.displayName ?? name,
           email: email,
           uId: user.uid,
         );
+        log('Firebase user created: ${user.displayName}');
       } else if (user is supabase.User) {
         userEntity = UserEntity(
           name: user.userMetadata?['display_name'] ?? name,
           email: email,
           uId: user.id,
         );
+        log('Supabase user created: ${user.userMetadata?['display_name']}');
       } else {
         throw CustomException(message: 'نوع المستخدم غير معروف');
       }

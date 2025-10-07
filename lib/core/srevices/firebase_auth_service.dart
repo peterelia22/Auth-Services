@@ -62,7 +62,8 @@ class FirebaseAuthService implements AuthService {
         await credential.user!.reload();
       }
 
-      return credential.user!;
+      final updatedUser = FirebaseAuth.instance.currentUser;
+      return updatedUser ?? credential.user!;
     } on FirebaseAuthException catch (e) {
       log(
         'Exception in FirebaseAuthService.createUserWithEmailAndPassword: ${e.toString()} and code: ${e.code}',
