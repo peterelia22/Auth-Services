@@ -1,6 +1,9 @@
 import 'package:firebase_test/core/srevices/get_it_service.dart';
 import 'package:firebase_test/core/widgets/custom_button.dart';
+import 'package:firebase_test/features/home/domain/repos/student_repo.dart';
 import 'package:firebase_test/features/home/presentation/manager/cubits/get_students_cubit/get_students_cubit.dart';
+import 'package:firebase_test/features/home/presentation/manager/cubits/update_student_cubit/update_student_cubit.dart';
+import 'package:firebase_test/features/home/presentation/manager/cubits/delete_student_cubit/delete_student_cubit.dart';
 import 'package:firebase_test/features/home/presentation/views/widgets/student_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,8 +13,19 @@ class StudentsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => GetStudentsCubit(getIt())..fetchStudents(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) =>
+              GetStudentsCubit(getIt<StudentRepo>())..fetchStudents(),
+        ),
+        BlocProvider(
+          create: (context) => UpdateStudentCubit(getIt<StudentRepo>()),
+        ),
+        BlocProvider(
+          create: (context) => DeleteStudentCubit(getIt<StudentRepo>()),
+        ),
+      ],
       child: Scaffold(
         appBar: AppBar(title: const Text('Students List'), centerTitle: true),
         body: BlocBuilder<GetStudentsCubit, GetStudentsState>(
@@ -23,21 +37,75 @@ class StudentsView extends StatelessWidget {
               GetStudentsLoading() => const Center(
                 child: CircularProgressIndicator(),
               ),
-              GetStudentsSuccess(students: final students) =>
-                students.isEmpty
+              GetStudentsSuccess(
+                allStudents: final allStudents,
+                youngStudents: final youngStudents,
+                adultStudents: final adultStudents,
+              ) =>
+                allStudents.isEmpty
                     ? const Center(child: Text('No students found'))
                     : RefreshIndicator(
                         onRefresh: () async {
-                          await context
-                              .read<GetStudentsCubit>()
-                              .fetchStudents();
+                          if (context.mounted) {
+                            context.read<GetStudentsCubit>().fetchStudents();
+                          }
                         },
-                        child: ListView.builder(
-                          itemCount: students.length,
-                          itemBuilder: (context, index) {
-                            final student = students[index];
-                            return StudentWidget(student: student);
-                          },
+                        child: SingleChildScrollView(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (youngStudents.isNotEmpty) ...[
+                                  const Text(
+                                    'Young Students (18-20)',
+                                    style: TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  ListView.builder(
+                                    shrinkWrap: true,
+                                    physics:
+                                        const NeverScrollableScrollPhysics(),
+                                    itemCount: youngStudents.length,
+                                    itemBuilder: (context, index) {
+                                      final student = youngStudents[index];
+                                      return StudentWidget(
+                                        student: student,
+                                        documentId: student.id,
+                                      );
+                                    },
+                                  ),
+                                  const SizedBox(height: 24),
+                                ],
+                                if (adultStudents.isNotEmpty) ...[
+                                  const Text(
+                                    'Adult Students (21-35)',
+                                    style: TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  ListView.builder(
+                                    shrinkWrap: true,
+                                    physics:
+                                        const NeverScrollableScrollPhysics(),
+                                    itemCount: adultStudents.length,
+                                    itemBuilder: (context, index) {
+                                      final student = adultStudents[index];
+                                      return StudentWidget(
+                                        student: student,
+                                        documentId: student.id,
+                                      );
+                                    },
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
                         ),
                       ),
               GetStudentsFailure(errMessage: final message) => Center(
@@ -52,7 +120,9 @@ class StudentsView extends StatelessWidget {
                     const SizedBox(height: 16),
                     CustomButton(
                       onPressed: () {
-                        context.read<GetStudentsCubit>().fetchStudents();
+                        if (context.mounted) {
+                          context.read<GetStudentsCubit>().fetchStudents();
+                        }
                       },
                       text: 'Try Again',
                     ),

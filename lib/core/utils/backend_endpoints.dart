@@ -1,4 +1,7 @@
 class BackendEndpoint {
-  static const addStudentData = 'students';
-  static const getStudentData = 'students';
+  static const String studentsCollection = 'students';
+
+  // Use these methods to ensure path consistency
+  static String addStudentData = studentsCollection;
+  static String getStudentData = studentsCollection;
 }

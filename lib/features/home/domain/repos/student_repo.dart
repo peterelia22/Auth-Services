@@ -8,8 +8,10 @@ abstract class StudentRepo {
     required StudentEntity studentInputEntity,
   });
   Future<Either<Failure, List<StudentEntity>>> getStudent();
-  Stream<dynamic> streamStudent({
-    required String path,
-    Map<String, dynamic>? query,
+  Stream<Either<Failure, List<StudentEntity>>> streamStudent();
+  Future<Either<Failure, void>> updateStudent({
+    required StudentEntity studentEntity,
+    required String documentId,
   });
+  Future<Either<Failure, void>> deleteStudent({required String documentId});
 }

@@ -9,13 +9,10 @@ class FireStoreService implements DatabaseService {
   Future<void> addData({
     required String path,
     required Map<String, dynamic> data,
-    String? documentId,
+    required String documentId,
   }) async {
-    if (documentId != null) {
-      firestore.collection(path).doc(documentId).set(data);
-    } else {
-      await firestore.collection(path).add(data);
-    }
+    final docRef = firestore.collection(path).doc(documentId);
+    await docRef.set(data);
   }
 
   @override
@@ -52,18 +49,37 @@ class FireStoreService implements DatabaseService {
   }) async* {
     Query<Map<String, dynamic>> data = firestore.collection(path);
     if (query != null) {
-      if (query['orderBy'] != null) {
-        var orderByField = query['orderBy'];
-        var descending = query['descending'];
-        data = data.orderBy(orderByField, descending: descending);
-      }
-      if (query['limit'] != null) {
-        var limit = query['limit'];
-        data = data.limit(limit);
+      if (query['age_gte'] != null && query['age_lte'] != null) {
+        data = data
+            .where('age', isGreaterThanOrEqualTo: query['age_gte'])
+            .where('age', isLessThanOrEqualTo: query['age_lte']);
       }
     }
     await for (var result in data.snapshots()) {
-      yield result.docs.map((e) => e.data()).toList();
+      yield result.docs.map((doc) {
+        final data = doc.data();
+        data['id'] = doc.id;
+        return data;
+      }).toList();
     }
+  }
+
+  @override
+  Future<void> updateData({
+    required String path,
+    required Map<String, dynamic> data,
+    String? documentId,
+  }) async {
+    final docRef = firestore.collection(path).doc(documentId);
+
+    await docRef.update(data);
+  }
+
+  @override
+  Future<void> deleteData({
+    required String path,
+    required String documentId,
+  }) async {
+    await firestore.collection(path).doc(documentId).delete();
   }
 }

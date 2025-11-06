@@ -14,9 +14,40 @@ class StudentRepoImpl implements StudentRepo {
   StudentRepoImpl(this.databaseService);
 
   @override
-  Stream streamStudent({required String path, Map<String, dynamic>? query}) {
-    // TODO: implement streamStudent
-    throw UnimplementedError();
+  Stream<Either<Failure, List<StudentEntity>>> streamStudent() {
+    try {
+      return databaseService
+          .streamData(path: BackendEndpoint.getStudentData)
+          .map((dynamic rawData) {
+            try {
+              final data = (rawData as List).cast<Map<String, dynamic>>();
+              final List<StudentEntity> students = data
+                  .map((e) => StudentModel.fromJson(e).toEntity())
+                  .where((student) => student.age >= 18 && student.age <= 35)
+                  .toList();
+
+              return Right<Failure, List<StudentEntity>>(students);
+            } catch (e) {
+              log('Error processing student stream data: $e');
+              return Left<Failure, List<StudentEntity>>(
+                ServerFailure('Failed to process student data: $e'),
+              );
+            }
+          })
+          .handleError((error) {
+            log('Error in student stream: $error');
+            return Left<Failure, List<StudentEntity>>(
+              ServerFailure('Failed to stream students: $error'),
+            );
+          });
+    } catch (e) {
+      log('Failed to create student stream: $e');
+      return Stream.value(
+        Left<Failure, List<StudentEntity>>(
+          ServerFailure('Failed to stream students: $e'),
+        ),
+      );
+    }
   }
 
   @override
@@ -25,6 +56,7 @@ class StudentRepoImpl implements StudentRepo {
   }) async {
     try {
       await databaseService.addData(
+        documentId: studentInputEntity.id,
         path: BackendEndpoint.addStudentData,
         data: StudentModel.fromEntity(studentInputEntity).toJson(),
       );
@@ -51,6 +83,40 @@ class StudentRepoImpl implements StudentRepo {
     } catch (e) {
       log('Failed to fetch Students Student : $e');
       return left(ServerFailure('Failed to fetch Students $e'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> updateStudent({
+    required StudentEntity studentEntity,
+    required String documentId,
+  }) async {
+    try {
+      await databaseService.updateData(
+        path: BackendEndpoint.addStudentData,
+        data: StudentModel.fromEntity(studentEntity).toJson(),
+        documentId: documentId,
+      );
+      return const Right(null);
+    } catch (e) {
+      log('Failed to update Student : $e');
+      return Left(ServerFailure('Failed to update student: $e'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteStudent({
+    required String documentId,
+  }) async {
+    try {
+      await databaseService.deleteData(
+        path: BackendEndpoint.addStudentData,
+        documentId: documentId,
+      );
+      return const Right(null);
+    } catch (e) {
+      log('Failed to delete Student : $e');
+      return Left(ServerFailure('Failed to delete student: $e'));
     }
   }
 }
